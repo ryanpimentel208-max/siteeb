@@ -310,6 +310,11 @@ button:disabled {
   letter-spacing: 0.7px;
   padding: 13px 18px;
   border-radius: 6px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
