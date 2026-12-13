@@ -7,20 +7,21 @@ from typing import Any
 
 from entregar_patente import ServicoEntregaPatente, _extrair_id_role
 
-BASE_DIR = Path("/app/storage")
+BASE_DIR = Path(__file__).resolve().parent / "storage"
 ARQUIVO_CODIGOS = BASE_DIR / "dados" / "codigos_promocao.json"
 
 TIPOS_CODIGO_VALIDOS = ("promover", "tirar_cdp", "dar_coins")
 
 
 class GerenciadorCodigosPromocao:
-    """Gerencia criação, persistência, expiração, limite e resgate de códigos."""
+    """Gerencia criação, persistência, limpeza de expirados/esgotados e resgate de códigos."""
 
     def __init__(self, arquivo: Path = ARQUIVO_CODIGOS) -> None:
         self._arquivo = Path(arquivo)
         self._lock = threading.RLock()
         self._codigos: dict[str, dict[str, Any]] = {}
         self.carregar()
+        self.limpar_inativos(salvar_se_alterar=True)
 
     def carregar(self) -> None:
         with self._lock:
@@ -44,6 +45,31 @@ class GerenciadorCodigosPromocao:
     @staticmethod
     def _normalizar_codigo(codigo: str) -> str:
         return "".join(ch for ch in str(codigo or "").strip().upper() if ch.isalnum())
+
+    @staticmethod
+    def _esta_expirado_ou_esgotado(item: dict[str, Any], agora: int) -> bool:
+        usos = int(item.get("usos_realizados") or 0)
+        limite = int(item.get("limite_resgate") or 1)
+        expira_em = int(item.get("expira_em") or 0)
+        expirado = expira_em > 0 and agora >= expira_em
+        esgotado = usos >= limite
+        return expirado or esgotado
+
+    def limpar_inativos(self, agora: int | None = None, salvar_se_alterar: bool = True) -> bool:
+        with self._lock:
+            now = int(time.time()) if agora is None else int(agora)
+            chaves_remover = [
+                chave
+                for chave, item in self._codigos.items()
+                if not isinstance(item, dict) or self._esta_expirado_ou_esgotado(item, now)
+            ]
+            if not chaves_remover:
+                return False
+            for chave in chaves_remover:
+                self._codigos.pop(chave, None)
+            if salvar_se_alterar:
+                self.salvar()
+            return True
 
     def _enriquecer_item(self, item: dict[str, Any], agora: int | None = None) -> dict[str, Any]:
         now = int(time.time()) if agora is None else int(agora)
@@ -69,6 +95,7 @@ class GerenciadorCodigosPromocao:
     def listar_codigos(self) -> list[dict[str, Any]]:
         with self._lock:
             agora = int(time.time())
+            self.limpar_inativos(agora=agora, salvar_se_alterar=True)
             lista = [
                 self._enriquecer_item(item, agora)
                 for item in self._codigos.values()
@@ -111,6 +138,8 @@ class GerenciadorCodigosPromocao:
 
         with self._lock:
             agora = int(time.time())
+            self.limpar_inativos(agora=agora, salvar_se_alterar=False)
+
             codigo_formatado = ""
             chave_norm = ""
 
@@ -144,6 +173,14 @@ class GerenciadorCodigosPromocao:
             self.salvar()
             return True, self._enriquecer_item(registro, agora)
 
+    def _finalizar_uso_e_limpar(self, chave_norm: str, item: dict[str, Any], agora: int) -> None:
+        item["usos_realizados"] = int(item.get("usos_realizados") or 0) + 1
+        if self._esta_expirado_ou_esgotado(item, agora):
+            self._codigos.pop(chave_norm, None)
+        else:
+            self._codigos[chave_norm] = item
+        self.salvar()
+
     def resgatar_codigo_promocao(
         self,
         codigo_raw: str,
@@ -163,15 +200,21 @@ class GerenciadorCodigosPromocao:
             return False, "Operador não identificado na sessão."
 
         with self._lock:
+            agora = int(time.time())
+            self.limpar_inativos(agora=agora, salvar_se_alterar=True)
+
             item = self._codigos.get(chave_norm)
             if not isinstance(item, dict):
-                return False, "Código inexistente."
+                return False, "Código inexistente, expirado ou esgotado."
 
-            agora = int(time.time())
             enriquecido = self._enriquecer_item(item, agora)
             if enriquecido["expirado"]:
+                self._codigos.pop(chave_norm, None)
+                self.salvar()
                 return False, "Este código já expirou."
             if enriquecido["esgotado"]:
+                self._codigos.pop(chave_norm, None)
+                self.salvar()
                 return False, "Este código já atingiu o limite de resgates."
 
             tipo = enriquecido["tipo_codigo"]
@@ -190,7 +233,6 @@ class GerenciadorCodigosPromocao:
                     return False, "Não foi possível creditar as coins deste código."
                 novo_saldo = creditar_coins_fn(uid_int, username, qtd)
 
-                item["usos_realizados"] = int(item.get("usos_realizados") or 0) + 1
                 resgatados = item.get("resgatados_por")
                 if not isinstance(resgatados, list):
                     resgatados = []
@@ -202,7 +244,7 @@ class GerenciadorCodigosPromocao:
                     "resgatado_em": agora,
                 })
                 item["resgatados_por"] = resgatados
-                self.salvar()
+                self._finalizar_uso_e_limpar(chave_norm, item, agora)
 
                 return True, {
                     "codigo": item["codigo"],
@@ -227,7 +269,6 @@ class GerenciadorCodigosPromocao:
                 if not ok_cdp:
                     return False, msg_cdp
 
-                item["usos_realizados"] = int(item.get("usos_realizados") or 0) + 1
                 resgatados = item.get("resgatados_por")
                 if not isinstance(resgatados, list):
                     resgatados = []
@@ -240,7 +281,7 @@ class GerenciadorCodigosPromocao:
                     "resgatado_em": agora,
                 })
                 item["resgatados_por"] = resgatados
-                self.salvar()
+                self._finalizar_uso_e_limpar(chave_norm, item, agora)
 
                 return True, {
                     "codigo": item["codigo"],
@@ -250,7 +291,6 @@ class GerenciadorCodigosPromocao:
                     "mensagem": msg_cdp or f"CDP atualizado para {username} via código {item['codigo']}.",
                 }
 
-            # tipo == "promover"
             if bool(item.get("bloquear_cdp", True)) and callable(cdp_bloqueio_fn):
                 bloqueado, motivo_cdp = cdp_bloqueio_fn(username)
                 if bloqueado:
@@ -301,7 +341,6 @@ class GerenciadorCodigosPromocao:
                 }
             })
 
-            item["usos_realizados"] = int(item.get("usos_realizados") or 0) + 1
             resgatados = item.get("resgatados_por")
             if not isinstance(resgatados, list):
                 resgatados = []
@@ -314,7 +353,7 @@ class GerenciadorCodigosPromocao:
                 "resgatado_em": agora,
             })
             item["resgatados_por"] = resgatados
-            self.salvar()
+            self._finalizar_uso_e_limpar(chave_norm, item, agora)
 
             return True, {
                 "codigo": item["codigo"],
