@@ -2,11 +2,15 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1016">
   <title>Q.G. Central — Operações</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="polish.css">
   <link rel="icon" type="image/png" href="image.png">
   <script src="script.js" defer></script>
+  <script src="fx.js" defer></script>
+  <link rel="stylesheet" href="mobile.css">
 </head>
 <body>
 
@@ -14,7 +18,7 @@
   <aside id="hud-lateral">
     <header class="hud-topo">
       <div class="hud-marca">
-        <img class="hud-emblema" src="emblema.png" alt="Emblema do Q.G. Central">
+        <img class="hud-emblema" src="image.png" alt="Emblema do Q.G. Central">
         <div>
           <h1>Q.G. CENTRAL</h1>
           <span>COMANDO OPERACIONAL</span>
@@ -96,6 +100,18 @@
             <span>Gerar Código</span>
           </button>
         </li>
+        <li id="item-nav-fichas-promocao" hidden>
+          <button type="button" data-rota="fichas-promocao" id="btn-nav-fichas-promocao">
+            <span class="nav-indice">10</span>
+            <span>Fichas de Promoção</span>
+          </button>
+        </li>
+        <li id="item-nav-conceder-wl" hidden>
+          <button type="button" data-rota="conceder-wl" id="btn-nav-conceder-wl">
+            <span class="nav-indice">11</span>
+            <span>Conceder WL</span>
+          </button>
+        </li>
       </ul>
     </nav>
 
@@ -140,9 +156,14 @@
           </div>
         </div>
 
-        <div class="telemetria-cronometro">
-          <span class="micro-titulo">JANELA DE CAPACITAÇÃO</span>
-          <strong id="inicio-tempo-restante">00h 00m 00s</strong>
+        <div class="telemetria-acoes-inicio">
+          <div class="telemetria-cronometro">
+            <span class="micro-titulo">JANELA DE CAPACITAÇÃO</span>
+            <strong id="inicio-tempo-restante">00h 00m 00s</strong>
+          </div>
+          <button type="button" id="btn-excluir-dados-usuario" class="btn-excluir-dados">
+            EXCLUIR TODOS OS DADOS
+          </button>
         </div>
       </div>
 
@@ -231,23 +252,7 @@
         </div>
       </header>
 
-      <div id="lista-cdp" class="grade-cdp">
-        <article class="cartao-cdp">
-          <div class="cdp-cabecalho">
-            <div class="cdp-avatar" aria-hidden="true"></div>
-            <div class="cdp-identidade">
-              <label class="cdp-usuario"></label>
-              <label class="cdp-patente"></label>
-            </div>
-            <button type="button" class="btn-expandir-cdp" aria-label="Detalhes do militar"></button>
-          </div>
-
-          <div class="cdp-rodape">
-            <span class="micro-titulo">TEMPO RESTANTE</span>
-            <span class="cdp-temporizador">--h --m --s</span>
-          </div>
-        </article>
-      </div>
+      <div id="lista-cdp" class="grade-cdp"></div>
     </section>
 
     <!-- ================= TELA 04: HISTÓRICO DE PATENTES ================= -->
@@ -259,12 +264,12 @@
         </div>
 
         <div class="cdp-busca">
-          <input type="search" id="input-busca-historico" placeholder="Filtrar militar no histórico..." aria-label="Filtrar militar no histórico">
+          <input type="search" id="input-busca-historico" placeholder="Buscar militar no histórico..." aria-label="Buscar militar no histórico">
         </div>
       </header>
 
       <div id="lista-historico-patentes" class="arquivo-patentes">
-        <p class="arquivo-vazio">Nenhum registro de promoção arquivado até o momento.</p>
+        <p class="arquivo-vazio">Digite o nome de um militar na barra de busca acima para visualizar seu histórico de patentes.</p>
       </div>
     </section>
 
@@ -306,14 +311,14 @@
           </div>
 
           <div class="campo-bloco">
-            <label for="input-tipo-treinamento">Modalidade do Treino</label>
-            <input type="text" id="input-tipo-treinamento" placeholder="Ex: Instrução Básica, TAF, Ordem Unida...">
+            <label for="input-tipo-treinamento">Modalidade do Treino *</label>
+            <input type="text" id="input-tipo-treinamento" placeholder="Ex: Instrução Básica, TAF, Ordem Unida..." required>
           </div>
 
           <div class="campo-bloco">
-            <label for="input-anexo-imagem">Comprovante Visual (Print)</label>
-            <input type="file" id="input-anexo-imagem" accept="image/png,image/jpeg,image/webp">
-            <span class="dica-arquivo">Formatos aceitos: PNG, JPG ou WEBP</span>
+            <label for="input-anexo-imagem">Comprovante Visual (Print) *</label>
+            <input type="file" id="input-anexo-imagem" accept="image/png,image/jpeg,image/webp" required>
+            <span class="dica-arquivo">Obrigatório — Formatos aceitos: PNG, JPG ou WEBP</span>
           </div>
 
           <div class="campo-bloco">
@@ -331,12 +336,175 @@
       <header class="secao-topo">
         <div>
           <span class="tag-setor">SETOR 06 // DIRETRIZES</span>
-          <h2>Regras</h2>
+          <h2>Regras, Termos e Condições</h2>
         </div>
       </header>
 
-      <div id="conteudo-regras" class="arquivo-patentes">
-        <!-- Regras serão adicionadas futuramente -->
+      <div id="conteudo-regras" class="arquivo-patentes regras-container">
+        <article class="bloco-termos-privacidade">
+          <span class="tag-setor">TERMOS E CONDIÇÕES DE USO // PRIVACIDADE E DADOS</span>
+          <h3>Coleta e Tratamento de Dados do Operador (Roblox)</h3>
+          <p>
+            Ao autenticar-se e utilizar o painel operacional do <strong>Q.G. Central — Exército Brasileiro Roleplay</strong>, o usuário declara estar ciente e concordar integralmente com os termos abaixo:
+          </p>
+          <ul class="lista-dados-coletados">
+            <li><strong>Username (Nome de Usuário):</strong> Utilizado para identificar o militar nas filas de despacho, históricos de patente, registros de auditoria e logs do sistema.</li>
+            <li><strong>User ID (Identificador Numérico do Roblox):</strong> Empregado para sincronização segura com a Roblox Open Cloud API, vinculação de saldo de coins, controle de tempo de capacitação (CDP) e aplicação automática de cargos.</li>
+            <li><strong>Grupos Vinculados:</strong> Verificados no momento do login e da sincronização para confirmar o vínculo ativo com a corporação e validar permissões operacionais.</li>
+            <li><strong>Foto de Perfil (Avatar Headshot):</strong> Exibida exclusivamente na interface do painel (HUD lateral, telemetria, cartões de CDP e fichas de promoção) para rápida identificação visual dos militares.</li>
+            <li><strong>Rank / Patente no Grupo:</strong> Consultado continuamente para aplicar a hierarquia, calcular prazos de CDP, autorizar promoções e liberar setores restritos de comando.</li>
+          </ul>
+          <p class="nota-termos">
+            Os dados obtidos são utilizados estritamente para a gestão administrativa e disciplinar interna do Exército Brasileiro Roleplay, não sendo comercializados nem compartilhados com terceiros fora da operação do sistema.
+          </p>
+        </article>
+
+        <hr class="divisor-regras">
+
+        <article class="regulamento-oficial">
+          <header class="regulamento-cabecalho">
+            <h3>EXÉRCITO BRASILEIRO — NORMAS E REGULAMENTO INTERNO</h3>
+            <p class="subtitulo-regulamento">Desenvolvido pela Equipe de Administração do Exército Brasileiro Roleplay</p>
+          </header>
+
+          <section class="secao-regulamento">
+            <h4>SEÇÃO I — DISPOSIÇÕES GERAIS E DIRETRIZES DA CORPORAÇÃO</h4>
+            <p>
+              Este regulamento possui caráter declaratório e normativo, estabelecendo os princípios éticos, morais e operacionais indispensáveis para a manutenção da ordem, disciplina e bom convívio no âmbito do Exército Brasileiro Roleplay.
+            </p>
+            <div class="aviso-protocolo">
+              <strong>AVISO DISCIPLINAR</strong>
+              <p>A reincidência contínua no descumprimento destas normas resultará na aplicação de sanções administrativas severas, culminando no <strong>Exílio Permanente (Blacklist)</strong> do Instituto do Exército Brasileiro.</p>
+            </div>
+          </section>
+
+          <section class="secao-regulamento">
+            <h4>SEÇÃO II — DAS INFRAÇÕES E LEIS DISCIPLINARES</h4>
+
+            <div class="artigo-lei">
+              <h5>Artigo 1º — Do Respeito e Hierarquia (Lei nº 1)</h5>
+              <p><strong>I. Descrição:</strong> É obrigatório o respeito mútuo entre todos os membros, preservando a consideração devida tanto às patentes subordinadas quanto às superiores na cadeia de comando. Esta diretriz estende-se categoricamente à acessibilidade e inclusão de pessoas com deficiência dentro do Instituto.</p>
+              <p><strong>II. Fundamentação:</strong> <em>Conforme a Lei nº 15.211 (Diretrizes de Respeito e Proteção Digital).</em></p>
+              <p><strong>III. Gradação das Punições:</strong></p>
+              <ol>
+                <li><strong>1ª Punição:</strong> Advertência Formal.</li>
+                <li><strong>Punição Recorrente:</strong> Rebaixamento de Patente/Cargo.</li>
+                <li><strong>Punição Severa/Final:</strong> Exílio Permanente do Exército.</li>
+              </ol>
+            </div>
+
+            <div class="artigo-lei">
+              <h5>Artigo 2º — Da Proibição de Solicitação de Patente (Lei nº 2 - Free Patente)</h5>
+              <p><strong>I. Descrição:</strong> A solicitação indevida de promoções ou concessão gratuita de patentes ("free patente") perante o Corpo de Oficiais ou Administração é estritamente proibida.</p>
+              <p><strong>II. Conduta Recomendada:</strong> O avanço hierárquico deve ser conquistado exclusivamente através da aprovação em treinamentos físicos, táticos e de mérito institucional.</p>
+              <p><strong>III. Gradação das Punições:</strong></p>
+              <ol>
+                <li><strong>1ª Punição:</strong> Aviso Verbal.</li>
+                <li><strong>Punição Recorrente:</strong> Silenciamento (Mute).</li>
+                <li><strong>Punição Severa/Final:</strong> Advertência Registrada.</li>
+              </ol>
+            </div>
+
+            <div class="artigo-lei">
+              <h5>Artigo 3º — Do Uso de Programas Ilícitos e Executores (Lei nº 3 - Exploits)</h5>
+              <p><strong>I. Descrição:</strong> É indispensável o jogo limpo (fair play). É expressamente vedada a utilização de executores de scripts ou programas terceiros não autorizados (ex.: Delta, Fluxus, Arceus X, etc.).</p>
+              <p><strong>II. Conduta Recomendada:</strong> Manter postura ética, responsabilidade e disciplina para preservar a integridade das operações no simulador.</p>
+              <p><strong>III. Gradação das Punições:</strong></p>
+              <ol>
+                <li><strong>1ª Punição:</strong> Exílio Temporário de 7 (sete) dias.</li>
+                <li><strong>Punição Recorrente/Final:</strong> Exílio Permanente (Blacklist).</li>
+              </ol>
+            </div>
+
+            <div class="artigo-lei">
+              <h5>Artigo 4º — Da Padronização Gramatical (Lei nº 4 - Gramática)</h5>
+              <p><strong>I. Descrição:</strong> A norma culta da língua portuguesa deve ser empregada continuadamente, em especial nos canais formais e de comunicação militar.</p>
+              <p><strong>II. Conduta Recomendada:</strong> Fazer uso do canal "Estudar Gramática" no servidor oficial e manter a atenção à escrita correta.</p>
+              <p><strong>III. Gradação das Punições:</strong></p>
+              <ol>
+                <li><strong>1ª Punição:</strong> Aviso Verbal.</li>
+                <li><strong>Punição Recorrente:</strong> Advertência Formal.</li>
+                <li><strong>Punição Severa/Final:</strong> Rebaixamento de Patente.</li>
+              </ol>
+            </div>
+
+            <div class="artigo-lei">
+              <h5>Artigo 5º — Da Proibição de Utilitários de Automação (Lei nº 5 - Exploits Externos / Textpand / Macros)</h5>
+              <p><strong>I. Descrição:</strong> É proibida a utilização de softwares externos de expansão de texto (como Textpand), macros ou automações para obter vantagem injusta em treinamentos ou testes de velocidade.</p>
+              <p><strong>II. Gradação das Punições:</strong></p>
+              <ol>
+                <li><strong>1ª Punição:</strong> Aviso Verbal.</li>
+                <li><strong>Punição Recorrente:</strong> Advertência Formal.</li>
+                <li><strong>Punição Severa/Final:</strong> Rebaixamento de Patente.</li>
+              </ol>
+            </div>
+
+            <div class="artigo-lei">
+              <h5>Artigo 6º — Da Evasão de Sanções por Contas Alternativas (Lei nº 6 - Alt Accounts)</h5>
+              <p><strong>I. Descrição:</strong> Utilizar contas alternativas (alts) para ingressar no Instituto visando burlar exílios, advertências ou inclusão em Lista Negra (Blacklist) é infração grave.</p>
+              <p><strong>II. Gradação das Punições:</strong></p>
+              <ol>
+                <li><strong>1ª Punição:</strong> Aviso Verbal (caso não haja agravantes de evasão extrema).</li>
+                <li><strong>Punição Recorrente:</strong> Advertência Registrada.</li>
+                <li><strong>Punição Severa/Final:</strong> Rebaixamento e Exílio da conta secundária e principal.</li>
+              </ol>
+            </div>
+
+            <div class="artigo-lei">
+              <h5>Artigo 7º — Do Uso de Auxiliares de Mira e Vantagens Mecânicas (Lei nº 7 - Trigger / Aimbot)</h5>
+              <p><strong>I. Descrição:</strong> É sumariamente vedado o uso de scripts, assistentes de mira (Aimbot, Triggerbot) ou modificações que forneçam vantagem mecânica indevida em combates e treinamentos PVP.</p>
+              <p><strong>II. Gradação das Punições:</strong></p>
+              <ol>
+                <li><strong>1ª Punição:</strong> Advertência Formal.</li>
+                <li><strong>Punição Recorrente:</strong> Rebaixamento Imediato.</li>
+                <li><strong>Punição Severa/Final:</strong> Exílio Temporário / Suspensão Estendida.</li>
+              </ol>
+            </div>
+
+            <div class="artigo-lei">
+              <h5>Artigo 8º — Da Corrupção Administrativa e Institucional (Lei nº 8 - Corrupção)</h5>
+              <p><strong>I. Descrição:</strong> Práticas corruptas envolvendo o Alto Comando, Administração ou integrantes do Centro de Corregedoria Geral do Exército Brasileiro (CGEx) acarretarão desligamento imediato.</p>
+              <p><strong>II. Fundamentação:</strong> <em>Em conformidade com os preceitos éticos da Lei nº 12.846 (Lei Anticorrupção).</em></p>
+              <p><strong>III. Gradação das Punições:</strong></p>
+              <ol>
+                <li><strong>Punição Única e Sumária:</strong> Exílio Permanente (Expulsão direta do Instituto).</li>
+              </ol>
+            </div>
+
+            <div class="artigo-lei">
+              <h5>Artigo 9º — Do Suborno e Oferta de Vantagens (Lei nº 9 - Suborno)</h5>
+              <p><strong>I. Descrição:</strong> Oferta de bens, vantagens indevidas, favores ou qualquer benefício a superiores visando a anulação de punições ou obtenção de favorecimento é gravíssima infração.</p>
+              <p><strong>II. Fundamentação:</strong> <em>Fundamentado nos preceitos do Código Penal (Lei nº 2.848).</em></p>
+              <p><strong>III. Gradação das Punições:</strong></p>
+              <ol>
+                <li><strong>1ª Punição:</strong> Rebaixamento de Patente.</li>
+                <li><strong>Punição Recorrente:</strong> Exílio Temporário.</li>
+                <li><strong>Punição Severa/Final:</strong> Exílio Permanente.</li>
+              </ol>
+            </div>
+
+            <div class="artigo-lei">
+              <h5>Artigo 10º — Do Desrespeito e Linguagem Inadequada (Lei nº 10 - Palavras de Chulo / Cyberbullying)</h5>
+              <p><strong>I. Descrição:</strong> O uso de palavras ofensivas, de baixo calão, bem como assédio moral ou desrespeito em ambiente digital são expressamente vedados.</p>
+              <p><strong>II. Fundamentação:</strong> <em>De acordo com a Lei nº 14.811 (Combate ao Cyberbullying e Desrespeito Digital).</em></p>
+              <p><strong>III. Gradação das Punições:</strong></p>
+              <ol>
+                <li><strong>1ª Punição:</strong> Advertência Formal.</li>
+                <li><strong>Punição Recorrente:</strong> Rebaixamento Imediato.</li>
+                <li><strong>Punição Severa/Final:</strong> Exílio Temporário.</li>
+              </ol>
+            </div>
+          </section>
+
+          <section class="secao-regulamento">
+            <h4>SEÇÃO III — DAS DISPOSIÇÕES FINAIS E APLICAÇÃO</h4>
+            <ol>
+              <li><strong>Aplicação de Exílios Temporários:</strong> Casos em que a duração do exílio temporário não esteja previamente fixada neste regulamento serão analisados individualmente pela Administração, levando em consideração o histórico e gravidade da conduta.</li>
+              <li><strong>Revogação de Exílios Permanentes:</strong> Decisões de Exílio Permanente poderão ser objeto de pedido de recurso e revisão, a critério exclusivo da Corregedoria e do Alto Comando.</li>
+            </ol>
+            <p class="lema-eb">"Braço forte, mão amiga."</p>
+          </section>
+        </article>
       </div>
     </section>
 
@@ -401,7 +569,7 @@
       <p id="status-loja-coins" class="status-codigo" role="status" aria-live="polite"></p>
     </section>
 
-    <!-- ================= TELA 08: WL (SUB-CRIADOR / CRIADOR) ================= -->
+    <!-- ================= TELA 08: WL ================= -->
     <section id="pagina-wl" data-pagina="wl" hidden>
       <header class="secao-topo">
         <div>
@@ -411,7 +579,6 @@
       </header>
 
       <div class="grade-wl">
-        <!-- PAINEL 1: PROMOVER EM LOTE -->
         <fieldset class="painel-wl" id="painel-wl-promover">
           <legend>PROMOVER RAPIDAMENTE</legend>
           <p class="descricao-wl">
@@ -440,7 +607,6 @@ outro_militar"
           </button>
         </fieldset>
 
-        <!-- PAINEL 2: REBAIXAR EM LOTE -->
         <fieldset class="painel-wl" id="painel-wl-rebaixar">
           <legend>REBAIXAR RAPIDAMENTE</legend>
           <p class="descricao-wl">
@@ -473,7 +639,7 @@ outro_militar"
       <div id="wl-status" class="wl-status" role="status" aria-live="polite"></div>
     </section>
 
-    <!-- ================= TELA 09: GERAR CÓDIGO (SUB-CRIADOR / CRIADOR) ================= -->
+    <!-- ================= TELA 09: GERAR CÓDIGO ================= -->
     <section id="pagina-gerar-codigo" data-pagina="gerar-codigo" hidden>
       <header class="secao-topo">
         <div>
@@ -530,7 +696,6 @@ outro_militar"
           </div>
         </div>
 
-        <!-- Opção específica: Tirar CDP -->
         <div id="opcoes-codigo-cdp" class="bloco-opcoes-codigo" hidden>
           <div class="grade-gerador-sub">
             <div class="campo-bloco">
@@ -554,7 +719,6 @@ outro_militar"
           </div>
         </div>
 
-        <!-- Opção específica: Dar Coins -->
         <div id="opcoes-codigo-coins" class="bloco-opcoes-codigo" hidden>
           <div class="campo-bloco">
             <label for="input-coins-codigo">Quantidade de Coins</label>
@@ -591,6 +755,59 @@ outro_militar"
         </div>
         <ul id="lista-codigos-gerados" class="lista-codigos-emitidos">
           <li class="log-vazio">Nenhum código gerado até o momento.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= TELA 10: FICHAS DE PROMOÇÃO (RANK 251..255) ================= -->
+    <section id="pagina-fichas-promocao" data-pagina="fichas-promocao" hidden>
+      <header class="secao-topo">
+        <div>
+          <span class="tag-setor">SETOR 10 // REGISTROS DE PROMOÇÃO</span>
+          <h2>Fichas de Promoção</h2>
+        </div>
+
+        <div class="cdp-busca">
+          <input type="search" id="input-busca-fichas" placeholder="Filtrar ficha por instrutor, promovido ou treino..." aria-label="Filtrar fichas de promoção">
+        </div>
+      </header>
+
+      <div id="lista-fichas-promocao" class="grade-fichas-promocao">
+        <p class="arquivo-vazio">Nenhuma ficha de promoção registrada até o momento.</p>
+      </div>
+    </section>
+
+    <!-- ================= TELA 11: CONCEDER WL (RANK 254 E 255) ================= -->
+    <section id="pagina-conceder-wl" data-pagina="conceder-wl" hidden>
+      <header class="secao-topo">
+        <div>
+          <span class="tag-setor">SETOR 11 // AUTORIZAÇÃO DE WL</span>
+          <h2>Conceder WL</h2>
+        </div>
+      </header>
+
+      <form id="form-conceder-wl" class="terminal-codigo">
+        <div class="terminal-instrucao">
+          <label for="input-nome-conceder-wl">NOME DA PESSOA NO ROBLOX</label>
+          <p>Digite o nome da pessoa para liberar o acesso ao painel de WL sem alterar o rank dela no grupo.</p>
+        </div>
+
+        <div class="terminal-linha-input">
+          <input type="text" id="input-nome-conceder-wl" placeholder="Ex.: NickNoRoblox">
+          <button type="submit" id="btn-conceder-wl" class="btn-wl-acao btn-wl-promover">
+            CONCEDER WL
+          </button>
+        </div>
+
+        <p id="status-conceder-wl" class="status-codigo" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="painel-log">
+        <div class="log-topo">
+          <span class="micro-titulo">USUÁRIOS COM WL CONCEDIDA</span>
+        </div>
+        <ul id="lista-wl-concedidos" class="lista-codigos-emitidos">
+          <li class="log-vazio">Nenhum acesso de WL concedido manualmente até o momento.</li>
         </ul>
       </div>
     </section>
