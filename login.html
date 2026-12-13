@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acesso ao Comando — Conectar Conta Roblox</title>
+  <link rel="stylesheet" href="login.css" />
+</head>
+<body class="pagina-login">
+  <main class="container-login" aria-label="Autenticação de Conta Roblox">
+    <section class="cartao-login">
+      <header class="cabecalho-login">
+        <span class="etiqueta-tatica">SISTEMA DE COMANDO • VERIFICAÇÃO POR BIO</span>
+        <h1>CONECTAR CONTA ROBLOX</h1>
+        <p class="descricao-login">
+          Gere um código, cole na descrição do seu perfil no Roblox e confirme para abrir a sessão.
+        </p>
+      </header>
+
+      <form id="form-login-roblox" class="formulario-login" novalidate>
+        <div class="campo-grupo">
+          <label for="input-usuario-roblox">Nickname ou User ID do Roblox</label>
+          <input
+            type="text"
+            id="input-usuario-roblox"
+            name="usuario_roblox"
+            placeholder="Ex.: GUEST ou 12345678"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div id="caixa-desafio-bio" class="caixa-desafio" hidden>
+          <div class="desafio-topo">
+            <span class="desafio-rotulo">CÓDIGO PARA DESCRIÇÃO</span>
+            <span id="desafio-expiracao" class="desafio-expiracao">Expira em 10 min</span>
+          </div>
+          <div class="desafio-codigo-linha">
+            <code id="codigo-gerado-texto">QG-000000</code>
+            <button type="button" id="btn-copiar-codigo" class="btn-copiar">COPIAR</button>
+          </div>
+          <p id="desafio-instrucao" class="desafio-instrucao">
+            Coloque o código acima na descrição do seu perfil no Roblox e clique em Verificar e Entrar.
+          </p>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="input-codigo-verificacao">Código de Verificação</label>
+          <input
+            type="text"
+            id="input-codigo-verificacao"
+            name="codigo_verificacao"
+            placeholder="Gerado automaticamente ou digite o código"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="acoes-login">
+          <button type="button" id="btn-gerar-codigo" class="btn-secundario">
+            GERAR CÓDIGO
+          </button>
+          <button type="submit" id="btn-conectar-roblox" class="btn-primario">
+            VERIFICAR E ENTRAR
+          </button>
+          <button type="button" id="btn-limpar-login" class="btn-secundario">
+            LIMPAR
+          </button>
+        </div>
+
+        <p id="status-login" class="status-login" role="status" aria-live="polite"></p>
+      </form>
+
+      <footer class="rodape-login">
+        <a href="index.html" class="link-voltar">Voltar ao painel</a>
+        <button type="button" id="btn-encerrar-sessao" hidden>Encerrar sessão</button>
+      </footer>
+    </section>
+  </main>
+
+  <script src="login.js"></script>
+</body>
+</html>

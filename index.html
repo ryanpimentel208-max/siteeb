@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q.G. Central — Operações</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="image.png">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <!-- HUD LATERAL ESQUERDO -->
+  <aside id="hud-lateral">
+    <header class="hud-topo">
+      <div class="hud-marca">
+        <img class="hud-emblema" src="emblema.png" alt="Emblema do Q.G. Central">
+        <div>
+          <h1>Q.G. CENTRAL</h1>
+          <span>COMANDO OPERACIONAL</span>
+        </div>
+      </div>
+      <button type="button" id="btn-notificacoes" aria-label="Notificações"></button>
+      <button type="button" id="btn-fechar-hud" aria-label="Fechar menu">✕</button>
+    </header>
+
+    <!-- Identificação do Operador -->
+    <section class="hud-operador" aria-label="Identificação do Militar">
+      <div class="operador-avatar" aria-hidden="true"></div>
+      <div class="operador-dados">
+        <label id="lbl-usuario"></label>
+        <label id="lbl-patente"></label>
+      </div>
+    </section>
+
+    <!-- Comando de Busca -->
+    <div class="hud-busca">
+      <input type="search" id="input-busca" placeholder="Localizar módulo..." aria-label="Localizar módulo">
+      <kbd>CTRL+K</kbd>
+    </div>
+
+    <!-- Navegação Principal -->
+    <nav class="hud-navegacao" aria-label="Navegação do Sistema">
+      <ul>
+        <li>
+          <button type="button" data-rota="inicio" class="ativo">
+            <span class="nav-indice">01</span>
+            <span>Início</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-rota="codigos">
+            <span class="nav-indice">02</span>
+            <span>Códigos</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-rota="cdp">
+            <span class="nav-indice">03</span>
+            <span>Capacitação (CDP)</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-rota="historico-patentes">
+            <span class="nav-indice">04</span>
+            <span>Histórico de Patentes</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-rota="entregar-patente">
+            <span class="nav-indice">05</span>
+            <span>Entregar Patente</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-rota="regras">
+            <span class="nav-indice">06</span>
+            <span>Regras</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-rota="coins">
+            <span class="nav-indice">07</span>
+            <span>Loja</span>
+          </button>
+        </li>
+        <li id="item-nav-wl" hidden>
+          <button type="button" data-rota="wl" id="btn-nav-wl">
+            <span class="nav-indice">08</span>
+            <span>Whitelist</span>
+          </button>
+        </li>
+        <li id="item-nav-gerador-codigo" hidden>
+          <button type="button" data-rota="gerar-codigo" id="btn-nav-gerador-codigo">
+            <span class="nav-indice">09</span>
+            <span>Gerar Código</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Controles do Terminal -->
+    <footer class="hud-rodape">
+      <button type="button" id="btn-som" aria-label="Alternar áudio"></button>
+      <button type="button" id="btn-atualizar" aria-label="Sincronizar"></button>
+      <button type="button" id="btn-tema-escuro" aria-label="Modo noturno"></button>
+      <button type="button" id="btn-tema-claro" aria-label="Modo diurno"></button>
+      <button type="button" id="btn-tema-sistema" aria-label="Modo automático"></button>
+      <button type="button" id="btn-sair" aria-label="Encerrar sessão"></button>
+    </footer>
+  </aside>
+
+  <!-- ÁREA DE OPERAÇÕES -->
+  <main id="conteudo-principal">
+    <div class="barra-mobile">
+      <button type="button" id="btn-abrir-hud" aria-label="Abrir menu">☰</button>
+      <span class="barra-mobile-titulo">Q.G. CENTRAL</span>
+    </div>
+
+    <!-- ================= TELA 01: INÍCIO ================= -->
+    <section id="pagina-inicio" data-pagina="inicio">
+      <header class="secao-topo">
+        <div>
+          <span class="tag-setor">SETOR 01 // VISÃO GERAL</span>
+          <h2>Centro de Monitoramento</h2>
+        </div>
+        <div class="badge-online">
+          <span aria-hidden="true"></span>
+          <label id="lbl-status-sistema">REDE ATIVA</label>
+        </div>
+      </header>
+
+      <div class="painel-telemetria">
+        <div class="telemetria-perfil">
+          <div class="telemetria-avatar" aria-hidden="true"></div>
+          <div>
+            <span class="micro-titulo">OPERADOR EM SERVIÇO</span>
+            <label id="inicio-lbl-usuario"></label>
+            <label id="inicio-lbl-patente"></label>
+          </div>
+        </div>
+
+        <div class="telemetria-cronometro">
+          <span class="micro-titulo">JANELA DE CAPACITAÇÃO</span>
+          <strong id="inicio-tempo-restante">00h 00m 00s</strong>
+        </div>
+      </div>
+
+      <div class="grade-dashboard">
+        <div class="coluna-indicadores">
+          <article class="bloco-stat">
+            <span class="micro-titulo">PROMOÇÕES EMITIDAS</span>
+            <strong id="metrica-promocoes">0</strong>
+          </article>
+
+          <article class="bloco-stat">
+            <span class="micro-titulo">MILITARES EM CDP</span>
+            <strong id="metrica-cdp">0</strong>
+          </article>
+
+          <article class="bloco-stat">
+            <span class="micro-titulo">CHAVES DISPONÍVEIS</span>
+            <strong id="metrica-codigos">0</strong>
+          </article>
+        </div>
+
+        <div class="coluna-atalhos">
+          <span class="micro-titulo">COMANDOS RÁPIDOS</span>
+          <div class="lista-comandos">
+            <button type="button" data-atalho="entregar-patente">
+              <strong>Registrar Promoção</strong>
+              <span>Despachar relatório de treino aprovado</span>
+            </button>
+            <button type="button" data-atalho="cdp">
+              <strong>Monitorar Prazos CDP</strong>
+              <span>Conferir contagem regressiva ativa</span>
+            </button>
+            <button type="button" data-atalho="codigos">
+              <strong>Validar Chave de Acesso</strong>
+              <span>Resgatar código promocional</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="painel-log">
+        <div class="log-topo">
+          <span class="micro-titulo">REGISTROS RECENTES DO SISTEMA</span>
+          <button type="button" data-atalho="historico-patentes">Abrir arquivo completo</button>
+        </div>
+        <ul id="lista-atividades-recentes">
+          <li class="log-vazio">Aguardando novas movimentações no registro.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= TELA 02: CÓDIGOS ================= -->
+    <section id="pagina-codigos" data-pagina="codigos">
+      <header class="secao-topo">
+        <div>
+          <span class="tag-setor">SETOR 02 // VALIDAÇÃO</span>
+          <h2>Terminal de Códigos</h2>
+        </div>
+      </header>
+
+      <form id="form-resgatar-codigo" class="terminal-codigo">
+        <div class="terminal-instrucao">
+          <label for="input-codigo">CHAVE DE AUTORIZAÇÃO</label>
+          <p>Insira a sequência exatamente como recebeu. O sistema ignora diferença entre maiúsculas, minúsculas ou hífens.</p>
+        </div>
+
+        <div class="terminal-linha-input">
+          <input type="text" id="input-codigo" name="codigo" placeholder="EX: EB-2026-ALFA">
+          <button type="submit" id="btn-resgatar-codigo">VALIDAR CHAVE</button>
+        </div>
+
+        <p id="status-resgate-codigo" class="status-codigo" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- ================= TELA 03: CAPACITAÇÃO (CDP) ================= -->
+    <section id="pagina-cdp" data-pagina="cdp">
+      <header class="secao-topo">
+        <div>
+          <span class="tag-setor">SETOR 03 // ESTÁGIO PROBATÓRIO</span>
+          <h2>Capacitação de Patente (CDP)</h2>
+        </div>
+
+        <div class="cdp-busca">
+          <input type="search" id="input-busca-cdp" placeholder="Pesquisar militar em CDP..." aria-label="Pesquisar militar em CDP">
+        </div>
+      </header>
+
+      <div id="lista-cdp" class="grade-cdp">
+        <article class="cartao-cdp">
+          <div class="cdp-cabecalho">
+            <div class="cdp-avatar" aria-hidden="true"></div>
+            <div class="cdp-identidade">
+              <label class="cdp-usuario"></label>
+              <label class="cdp-patente"></label>
+            </div>
+            <button type="button" class="btn-expandir-cdp" aria-label="Detalhes do militar"></button>
+          </div>
+
+          <div class="cdp-rodape">
+            <span class="micro-titulo">TEMPO RESTANTE</span>
+            <span class="cdp-temporizador">--h --m --s</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= TELA 04: HISTÓRICO DE PATENTES ================= -->
+    <section id="pagina-historico-patentes" data-pagina="historico-patentes">
+      <header class="secao-topo">
+        <div>
+          <span class="tag-setor">SETOR 04 // ARQUIVO</span>
+          <h2>Histórico de Patentes</h2>
+        </div>
+
+        <div class="cdp-busca">
+          <input type="search" id="input-busca-historico" placeholder="Filtrar militar no histórico..." aria-label="Filtrar militar no histórico">
+        </div>
+      </header>
+
+      <div id="lista-historico-patentes" class="arquivo-patentes">
+        <p class="arquivo-vazio">Nenhum registro de promoção arquivado até o momento.</p>
+      </div>
+    </section>
+
+    <!-- ================= TELA 05: ENTREGAR PATENTE ================= -->
+    <section id="pagina-entregar-patente" data-pagina="entregar-patente">
+      <header class="secao-topo">
+        <div>
+          <span class="tag-setor">SETOR 05 // DESPACHO DE COMANDO</span>
+          <h2>Entregar Patente</h2>
+        </div>
+      </header>
+
+      <aside class="aviso-protocolo" aria-label="Protocolo Obrigatório">
+        <strong>PROTOCOLO DE CONDUTA</strong>
+        <p>Promova apenas militares efetivamente aprovados na instrução. Registros falsos resultam em punição disciplinar.</p>
+      </aside>
+
+      <form id="form-entregar-patente" class="mesa-despacho">
+        <fieldset class="coluna-efetivo">
+          <div class="fieldset-topo">
+            <legend>01. EFETIVO APROVADO</legend>
+            <span id="contador-militares">0 / 15</span>
+          </div>
+
+          <label for="input-nickname-militar">Identificação do Militar</label>
+          <div class="grupo-adicionar">
+            <input type="text" id="input-nickname-militar" placeholder="Nickname do aprovado...">
+            <button type="button" id="btn-adicionar-militar" aria-label="Adicionar à lista">INCLUIR</button>
+          </div>
+
+          <ul id="lista-militares-selecionados">
+            <li class="estado-vazio">Nenhum militar na lista de despacho.</li>
+          </ul>
+        </fieldset>
+
+        <fieldset class="coluna-relatorio">
+          <div class="fieldset-topo">
+            <legend>02. DADOS DA INSTRUÇÃO</legend>
+          </div>
+
+          <div class="campo-bloco">
+            <label for="input-tipo-treinamento">Modalidade do Treino</label>
+            <input type="text" id="input-tipo-treinamento" placeholder="Ex: Instrução Básica, TAF, Ordem Unida...">
+          </div>
+
+          <div class="campo-bloco">
+            <label for="input-anexo-imagem">Comprovante Visual (Print)</label>
+            <input type="file" id="input-anexo-imagem" accept="image/png,image/jpeg,image/webp">
+            <span class="dica-arquivo">Formatos aceitos: PNG, JPG ou WEBP</span>
+          </div>
+
+          <div class="campo-bloco">
+            <label for="input-observacoes">Notas do Instrutor (Opcional)</label>
+            <input type="text" id="input-observacoes" placeholder="Observações sobre o desempenho...">
+          </div>
+
+          <button type="submit" id="btn-promover">CONFIRMAR PROMOÇÃO</button>
+        </fieldset>
+      </form>
+    </section>
+
+    <!-- ================= TELA 06: REGRAS ================= -->
+    <section id="pagina-regras" data-pagina="regras">
+      <header class="secao-topo">
+        <div>
+          <span class="tag-setor">SETOR 06 // DIRETRIZES</span>
+          <h2>Regras</h2>
+        </div>
+      </header>
+
+      <div id="conteudo-regras" class="arquivo-patentes">
+        <!-- Regras serão adicionadas futuramente -->
+      </div>
+    </section>
+
+    <!-- ================= TELA 07: LOJA ================= -->
+    <section id="pagina-coins" data-pagina="coins">
+      <header class="secao-topo">
+        <div>
+          <span class="tag-setor">SETOR 07 // ECONOMIA & SUPRIMENTOS</span>
+          <h2>Loja</h2>
+        </div>
+        <div class="badge-online badge-coins">
+          <span aria-hidden="true"></span>
+          <label>SALDO: <strong id="saldo-coins-atual">0</strong> COINS</label>
+        </div>
+      </header>
+
+      <div class="painel-telemetria loja-diario-topo">
+        <div class="loja-diario-info">
+          <span class="micro-titulo">RECOMPENSA DIÁRIA</span>
+          <strong id="texto-diario-coins">+10 COINS A CADA 24H</strong>
+          <span id="timer-diario-coins" class="dica-arquivo">Disponível para resgate agora.</span>
+        </div>
+        <button type="button" id="btn-resgatar-diario" class="btn-loja-acao btn-loja-diario">
+          RESGATAR 10 COINS
+        </button>
+      </div>
+
+      <div class="grade-loja-coins">
+        <article class="cartao-loja">
+          <div class="cartao-loja-topo">
+            <span class="micro-titulo">SUPRIMENTO TÁTICO</span>
+            <h3>Tirar CDP</h3>
+          </div>
+          <p class="descricao-wl">
+            Remove o tempo de capacitação (CDP) ativo na sua conta imediatamente.
+          </p>
+          <div class="cartao-loja-rodape">
+            <div class="preco-loja">500 COINS</div>
+            <button type="button" id="btn-comprar-tirar-cdp" class="btn-loja-acao">
+              COMPRAR
+            </button>
+          </div>
+        </article>
+
+        <article class="cartao-loja cartao-loja-destaque">
+          <div class="cartao-loja-topo">
+            <span class="micro-titulo">ASCENSÃO DIRETA</span>
+            <h3>Subir de Patente Direto</h3>
+          </div>
+          <p class="descricao-wl">
+            Sobe 1 rank no grupo na hora, seguindo a lógica de promoção do sistema.
+          </p>
+          <div class="cartao-loja-rodape">
+            <div class="preco-loja">1000 COINS</div>
+            <button type="button" id="btn-comprar-subir-patente" class="btn-loja-acao">
+              COMPRAR
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <p id="status-loja-coins" class="status-codigo" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- ================= TELA 08: WL (SUB-CRIADOR / CRIADOR) ================= -->
+    <section id="pagina-wl" data-pagina="wl" hidden>
+      <header class="secao-topo">
+        <div>
+          <span class="tag-setor">SETOR 08 // WHITELIST DE COMANDO</span>
+          <h2>WL — Promover e Rebaixar em Lote</h2>
+        </div>
+      </header>
+
+      <div class="grade-wl">
+        <!-- PAINEL 1: PROMOVER EM LOTE -->
+        <fieldset class="painel-wl" id="painel-wl-promover">
+          <legend>PROMOVER RAPIDAMENTE</legend>
+          <p class="descricao-wl">
+            Digite o(s) nick(s) (um por linha ou separados por vírgula) e selecione o rank exato de destino.
+          </p>
+
+          <div class="campo-bloco">
+            <label for="wl-promover-nicks">Nick(s) no Roblox</label>
+            <textarea
+              id="wl-promover-nicks"
+              rows="4"
+              placeholder="Ex.: GUEST
+outro_militar"
+            ></textarea>
+          </div>
+
+          <div class="campo-bloco">
+            <label for="wl-promover-rank">Novo rank (promover para)</label>
+            <select id="wl-promover-rank">
+              <option value="">Carregando ranks do grupo...</option>
+            </select>
+          </div>
+
+          <button type="button" id="btn-wl-promover" class="btn-wl-acao btn-wl-promover">
+            PROMOVER EM LOTE
+          </button>
+        </fieldset>
+
+        <!-- PAINEL 2: REBAIXAR EM LOTE -->
+        <fieldset class="painel-wl" id="painel-wl-rebaixar">
+          <legend>REBAIXAR RAPIDAMENTE</legend>
+          <p class="descricao-wl">
+            Digite o(s) nick(s) e selecione o rank inferior exato para rebaixamento.
+          </p>
+
+          <div class="campo-bloco">
+            <label for="wl-rebaixar-nicks">Nick(s) no Roblox</label>
+            <textarea
+              id="wl-rebaixar-nicks"
+              rows="4"
+              placeholder="Ex.: GUEST
+outro_militar"
+            ></textarea>
+          </div>
+
+          <div class="campo-bloco">
+            <label for="wl-rebaixar-rank">Rank inferior (rebaixar para)</label>
+            <select id="wl-rebaixar-rank">
+              <option value="">Carregando ranks do grupo...</option>
+            </select>
+          </div>
+
+          <button type="button" id="btn-wl-rebaixar" class="btn-wl-acao btn-wl-rebaixar">
+            REBAIXAR EM LOTE
+          </button>
+        </fieldset>
+      </div>
+
+      <div id="wl-status" class="wl-status" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- ================= TELA 09: GERAR CÓDIGO (SUB-CRIADOR / CRIADOR) ================= -->
+    <section id="pagina-gerar-codigo" data-pagina="gerar-codigo" hidden>
+      <header class="secao-topo">
+        <div>
+          <span class="tag-setor">SETOR 09 // EMISSÃO DE CHAVES</span>
+          <h2>Gerador de Código</h2>
+        </div>
+      </header>
+
+      <form id="form-gerar-codigo" class="terminal-codigo">
+        <div class="campo-bloco">
+          <label for="select-tipo-codigo">Tipo de Código</label>
+          <select id="select-tipo-codigo" name="tipo_codigo">
+            <option value="promover" selected>Subir de Patente</option>
+            <option value="tirar_cdp">Tirar CDP</option>
+            <option value="dar_coins">Dar Coins</option>
+          </select>
+          <span class="dica-arquivo">Escolha o tipo de código para exibir as opções correspondentes.</span>
+        </div>
+
+        <div class="grade-gerador-codigo">
+          <div class="campo-bloco">
+            <label for="input-limite-resgate">Limite de Resgate (Usos)</label>
+            <input
+              type="number"
+              id="input-limite-resgate"
+              name="limite_resgate"
+              min="1"
+              max="1000"
+              value="1"
+              required
+            >
+            <span class="dica-arquivo">Quantidade máxima de vezes que o código poderá ser resgatado.</span>
+          </div>
+
+          <div class="campo-bloco">
+            <label for="input-tempo-ativado">Tempo Ativado</label>
+            <div class="grupo-tempo-codigo">
+              <input
+                type="number"
+                id="input-tempo-ativado"
+                name="tempo_ativado"
+                min="1"
+                max="9999"
+                value="30"
+                required
+              >
+              <select id="select-unidade-tempo" name="unidade_tempo" aria-label="Unidade de tempo">
+                <option value="minutos" selected>Minutos</option>
+                <option value="horas">Horas</option>
+                <option value="dias">Dias</option>
+              </select>
+            </div>
+            <span class="dica-arquivo">Por quanto tempo o código ficará válido após ser gerado.</span>
+          </div>
+        </div>
+
+        <!-- Opção específica: Tirar CDP -->
+        <div id="opcoes-codigo-cdp" class="bloco-opcoes-codigo" hidden>
+          <div class="grade-gerador-sub">
+            <div class="campo-bloco">
+              <label for="select-modo-cdp-codigo">Quanto tempo de CDP tirar?</label>
+              <select id="select-modo-cdp-codigo" name="modo_cdp_codigo">
+                <option value="tudo" selected>Tirar tudo (zerar CDP)</option>
+                <option value="horas">Tirar quantidade de horas</option>
+              </select>
+            </div>
+            <div id="campo-horas-cdp-codigo" class="campo-bloco" hidden>
+              <label for="input-horas-cdp-codigo">Quantas horas tirar</label>
+              <input
+                type="number"
+                id="input-horas-cdp-codigo"
+                name="horas_cdp_codigo"
+                min="1"
+                max="2000"
+                value="2"
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- Opção específica: Dar Coins -->
+        <div id="opcoes-codigo-coins" class="bloco-opcoes-codigo" hidden>
+          <div class="campo-bloco">
+            <label for="input-coins-codigo">Quantidade de Coins</label>
+            <input
+              type="number"
+              id="input-coins-codigo"
+              name="coins_codigo"
+              min="1"
+              max="1000000"
+              value="100"
+            >
+            <span class="dica-arquivo">Quantos coins serão entregues a quem resgatar o código.</span>
+          </div>
+        </div>
+
+        <div class="terminal-linha-input">
+          <button type="submit" id="btn-gerar-codigo-promocao">GERAR CÓDIGO</button>
+        </div>
+
+        <div id="resultado-codigo-gerado" class="caixa-codigo-gerado" hidden>
+          <span class="micro-titulo">CÓDIGO GERADO</span>
+          <div class="linha-codigo-copiar">
+            <code id="texto-codigo-gerado"></code>
+            <button type="button" id="btn-copiar-codigo-gerado" class="btn-copiar-gerador">COPIAR</button>
+          </div>
+        </div>
+
+        <p id="status-gerar-codigo" class="status-codigo" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="painel-log">
+        <div class="log-topo">
+          <span class="micro-titulo">CÓDIGOS EMITIDOS</span>
+        </div>
+        <ul id="lista-codigos-gerados" class="lista-codigos-emitidos">
+          <li class="log-vazio">Nenhum código gerado até o momento.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+</body>
+</html>

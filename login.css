@@ -1,0 +1,419 @@
+/* =========================================
+   PALETA TÁTICA OBSIDIAN & VERDE RADAR
+   ========================================= */
+:root {
+  --bg-principal: #0b1016;
+  --bg-hud: #101720;
+  --bg-painel: #141d29;
+  --bg-painel-alt: #192433;
+  --bg-campo: #090d12;
+  --bg-botao-escuro: #080c12;
+
+  --cor-linha-divisoria-hud: #030507;
+  --cor-borda: rgba(148, 163, 184, 0.14);
+  --cor-borda-ativa: rgba(16, 185, 129, 0.55);
+
+  --cor-primaria: #10b981;
+  --cor-primaria-brilho: #34d399;
+  --cor-primaria-fundo: rgba(16, 185, 129, 0.12);
+  --cor-texto-sobre-primaria: #04130d;
+
+  --texto-principal: #f1f5f9;
+  --texto-secundario: #94a3b8;
+  --texto-apagado: #64748b;
+
+  --cor-alerta-fundo: rgba(239, 68, 68, 0.1);
+  --cor-alerta-borda: rgba(239, 68, 68, 0.4);
+  --cor-alerta-texto: #fca5a5;
+  --cor-tempo: #f59e0b;
+
+  --sombra-bloco: 0 14px 32px rgba(2, 6, 12, 0.55);
+}
+
+:root[data-tema="claro"] {
+  --bg-principal: #e6ecf2;
+  --bg-hud: #dce4ec;
+  --bg-painel: #f8fafc;
+  --bg-painel-alt: #eef2f6;
+  --bg-campo: #e2e8f0;
+  --bg-botao-escuro: #cbd5e1;
+
+  --cor-linha-divisoria-hud: #94a3b8;
+  --cor-borda: rgba(15, 23, 42, 0.14);
+  --cor-borda-ativa: rgba(5, 150, 105, 0.55);
+
+  --cor-primaria: #059669;
+  --cor-primaria-brilho: #047857;
+  --cor-primaria-fundo: rgba(5, 150, 105, 0.12);
+  --cor-texto-sobre-primaria: #ffffff;
+
+  --texto-principal: #0f172a;
+  --texto-secundario: #475569;
+  --texto-apagado: #64748b;
+
+  --sombra-bloco: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+
+body.tema-claro {
+  --bg-principal: #e2e8f0;
+  --bg-hud: #f1f5f9;
+  --bg-painel: #ffffff;
+  --bg-painel-alt: #f8fafc;
+  --bg-campo: #e2e8f0;
+  --bg-botao-escuro: #e2e8f0;
+
+  --cor-linha-divisoria-hud: #94a3b8;
+  --cor-borda: rgba(15, 23, 42, 0.14);
+  --cor-borda-ativa: rgba(5, 150, 105, 0.55);
+
+  --cor-primaria: #059669;
+  --cor-primaria-brilho: #047857;
+  --cor-primaria-fundo: rgba(5, 150, 105, 0.12);
+  --cor-texto-sobre-primaria: #ffffff;
+
+  --texto-principal: #0f172a;
+  --texto-secundario: #475569;
+  --texto-apagado: #64748b;
+
+  --sombra-bloco: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+
+/* =========================================
+   RESET E BASE
+   ========================================= */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body.pagina-login {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-principal);
+  background-image:
+    radial-gradient(circle at 90% 8%, rgba(16, 185, 129, 0.08), transparent 38%),
+    radial-gradient(circle at 25% 92%, rgba(56, 189, 248, 0.05), transparent 42%);
+  color: var(--texto-principal);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px;
+  overflow-x: hidden;
+}
+
+:root[data-tema="claro"] body.pagina-login,
+body.tema-claro.pagina-login {
+  background-image: none;
+}
+
+button,
+input {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================================
+   CARTÃO TÁTICO DE LOGIN
+   ========================================= */
+.container-login {
+  width: 100%;
+  max-width: 480px;
+}
+
+.cartao-login {
+  background-color: var(--bg-painel);
+  border: 1px solid var(--cor-borda);
+  border-top: 3px solid var(--cor-primaria);
+  border-left: 4px solid var(--cor-primaria);
+  border-radius: 6px;
+  padding: 28px 26px;
+  box-shadow: var(--sombra-bloco);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cabecalho-login {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.etiqueta-tatica {
+  display: inline-block;
+  font-family: monospace;
+  font-size: 0.74rem;
+  letter-spacing: 1.3px;
+  color: var(--cor-primaria);
+  font-weight: 700;
+}
+
+.cabecalho-login h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.descricao-login {
+  font-size: 0.88rem;
+  color: var(--texto-secundario);
+  line-height: 1.45;
+}
+
+/* =========================================
+   CAIXA DE CÓDIGO PARA DESCRIÇÃO
+   ========================================= */
+.caixa-desafio {
+  background-color: var(--bg-campo);
+  border: 1px solid var(--cor-borda-ativa);
+  border-radius: 6px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.desafio-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.desafio-rotulo {
+  font-family: monospace;
+  font-size: 0.74rem;
+  letter-spacing: 1px;
+  color: var(--cor-primaria-brilho);
+  font-weight: 700;
+}
+
+.desafio-expiracao {
+  font-family: monospace;
+  font-size: 0.75rem;
+  color: var(--cor-tempo);
+}
+
+.desafio-codigo-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background-color: var(--bg-painel);
+  border: 1px solid var(--cor-borda);
+  border-radius: 4px;
+  padding: 10px 12px;
+}
+
+#codigo-gerado-texto {
+  font-family: monospace;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  color: var(--cor-primaria-brilho);
+  user-select: all;
+}
+
+.btn-copiar {
+  background-color: var(--bg-painel-alt);
+  border: 1px solid var(--cor-borda-ativa);
+  color: var(--cor-primaria-brilho);
+  font-family: monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+
+.btn-copiar:hover {
+  background-color: var(--cor-primaria-fundo);
+}
+
+.desafio-instrucao {
+  font-size: 0.82rem;
+  color: var(--texto-secundario);
+  line-height: 1.4;
+}
+
+/* =========================================
+   FORMULÁRIO E CAMPOS
+   ========================================= */
+.formulario-login {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.campo-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.campo-grupo label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--texto-secundario);
+}
+
+.campo-grupo input {
+  width: 100%;
+  background-color: var(--bg-campo);
+  border: 1px solid var(--cor-borda);
+  border-radius: 6px;
+  padding: 12px 14px;
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.campo-grupo input::placeholder {
+  color: var(--texto-apagado);
+}
+
+.campo-grupo input:focus {
+  border-color: var(--cor-primaria);
+  box-shadow: 0 0 0 3px var(--cor-primaria-fundo);
+}
+
+/* =========================================
+   BOTÕES E STATUS
+   ========================================= */
+.acoes-login {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.btn-primario {
+  flex: 1;
+  min-width: 165px;
+  background-color: var(--cor-primaria);
+  color: var(--cor-texto-sobre-primaria);
+  font-weight: 800;
+  font-size: 0.84rem;
+  letter-spacing: 0.7px;
+  padding: 13px 18px;
+  border-radius: 6px;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-primario:hover {
+  background-color: var(--cor-primaria-brilho);
+  transform: translateY(-1px);
+}
+
+.btn-secundario {
+  background-color: var(--bg-botao-escuro);
+  border: 1px solid var(--cor-borda);
+  color: var(--texto-secundario);
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.6px;
+  padding: 13px 16px;
+  border-radius: 6px;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-secundario:hover {
+  border-color: var(--cor-primaria);
+  background-color: var(--bg-painel-alt);
+  color: var(--cor-primaria-brilho);
+}
+
+.status-login {
+  min-height: 1.2em;
+  font-family: monospace;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--cor-primaria-brilho);
+}
+
+.status-login.erro {
+  color: var(--cor-alerta-texto);
+  background-color: var(--cor-alerta-fundo);
+  border: 1px solid var(--cor-alerta-borda);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+
+/* =========================================
+   RODAPÉ
+   ========================================= */
+.rodape-login {
+  border-top: 1px solid var(--cor-borda);
+  padding-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.link-voltar {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--texto-secundario);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.link-voltar:hover {
+  color: var(--cor-primaria-brilho);
+  text-decoration: underline;
+}
+
+#btn-encerrar-sessao {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--cor-alerta-texto);
+}
+
+#btn-encerrar-sessao:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  body.pagina-login {
+    padding: 16px 12px;
+    align-items: flex-start;
+  }
+
+  .cartao-login {
+    padding: 20px 16px;
+    gap: 16px;
+  }
+
+  .cabecalho-login h1 {
+    font-size: 1.28rem;
+  }
+
+  .desafio-codigo-linha {
+    flex-wrap: wrap;
+  }
+
+  .acoes-login {
+    flex-direction: column;
+  }
+
+  .btn-primario,
+  .btn-secundario {
+    width: 100%;
+    min-width: 0;
+  }
+}
