@@ -10,12 +10,18 @@
   <main class="container-login" aria-label="Autenticação de Conta Roblox">
     <section class="cartao-login">
       <header class="cabecalho-login">
-        <span class="etiqueta-tatica">SISTEMA DE COMANDO • VERIFICAÇÃO POR BIO</span>
+        <span class="etiqueta-tatica">SISTEMA DE COMANDO • VERIFICAÇÃO POR BIO & OAUTH 2.0</span>
         <h1>CONECTAR CONTA ROBLOX</h1>
         <p class="descricao-login">
-          Gere um código, cole na descrição do seu perfil no Roblox e confirme para abrir a sessão.
+          Entre via Roblox OAuth 2.0 ou gere um código para colocar na descrição do seu perfil no Roblox.
         </p>
       </header>
+
+      <div class="acoes-login">
+        <a href="/api/auth/oauth2/iniciar" id="btn-login-oauth2" class="btn-primario">
+          ENTRAR COM ROBLOX (OAUTH 2.0)
+        </a>
+      </div>
 
       <form id="form-login-roblox" class="formulario-login" novalidate>
         <div class="campo-grupo">
