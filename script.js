@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const inicioLblUsuario = document.getElementById("inicio-lbl-usuario");
   const inicioLblPatente = document.getElementById("inicio-lbl-patente");
   const inicioTempoRestante = document.getElementById("inicio-tempo-restante");
+  const btnExcluirDadosUsuario = document.getElementById("btn-excluir-dados-usuario");
   const btnSair = document.getElementById("btn-sair");
 
   const itemNavWl = document.getElementById("item-nav-wl");
@@ -24,6 +25,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const itemNavGeradorCodigo = document.getElementById("item-nav-gerador-codigo");
   const secaoGerarCodigo = document.getElementById("pagina-gerar-codigo");
+  const itemNavFichasPromocao = document.getElementById("item-nav-fichas-promocao");
+  const secaoFichasPromocao = document.getElementById("pagina-fichas-promocao");
+  const listaFichasPromocao = document.getElementById("lista-fichas-promocao");
+  const inputBuscaFichas = document.getElementById("input-busca-fichas");
+
+  const itemNavConcederWl = document.getElementById("item-nav-conceder-wl");
+  const secaoConcederWl = document.getElementById("pagina-conceder-wl");
+  const formConcederWl = document.getElementById("form-conceder-wl");
+  const inputNomeConcederWl = document.getElementById("input-nome-conceder-wl");
+  const btnConcederWl = document.getElementById("btn-conceder-wl");
+  const statusConcederWl = document.getElementById("status-conceder-wl");
+  const listaWlConcedidos = document.getElementById("lista-wl-concedidos");
+
   const formResgatarCodigo = document.getElementById("form-resgatar-codigo");
   const inputCodigo = document.getElementById("input-codigo");
   const btnResgatarCodigo = document.getElementById("btn-resgatar-codigo");
@@ -74,6 +88,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const listaMilitares = document.getElementById("lista-militares-selecionados");
   const contadorMilitares = document.getElementById("contador-militares");
   const formEntregarPatente = document.getElementById("form-entregar-patente");
+  const inputTipoTreinamento = document.getElementById("input-tipo-treinamento");
+  const inputAnexoImagem = document.getElementById("input-anexo-imagem");
+  const inputObservacoes = document.getElementById("input-observacoes");
   const btnPromover = document.getElementById("btn-promover");
 
   const metricaPromocoes = document.getElementById("metrica-promocoes");
@@ -90,10 +107,13 @@ document.addEventListener("DOMContentLoaded", () => {
   let somMutado = true;
   let filaLocal = [];
   let ranksGrupoCache = [];
+  let membrosEstadoCache = [];
   let cdpCache = [];
   let codigosCache = [];
   let codigosDisponiveisCache = 0;
   let historicoCache = [];
+  let fichasPromocaoCache = [];
+  let wlConcedidosCache = [];
   let coinsCache = {
     saldo: 0,
     pode_resgatar_diario: true,
@@ -153,20 +173,36 @@ document.addEventListener("DOMContentLoaded", () => {
     btnFecharHud.addEventListener("click", () => definirMenuMobileAberto(false));
   }
 
+  function obterRankNumerico(operador) {
+    if (!operador) return 0;
+    const n = Number(operador.rank);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function possuiRankAltoWl(operador) {
+    const rank = obterRankNumerico(operador);
+    return rank === 254 || rank === 255 || rank >= 254;
+  }
+
   function possuiAcessoWl(operador) {
     if (!operador) return false;
-    const patente = String(operador.patente || "").toUpperCase();
-    return (
-      patente.includes("[SUB-CR]") ||
-      patente.includes("[CR]") ||
-      patente.includes("SUB-CRIADOR") ||
-      patente.includes("SUB CRIADOR") ||
-      patente.includes("CRIADOR")
-    );
+    if (possuiRankAltoWl(operador)) return true;
+    return Boolean(operador.wl_concedida);
+  }
+
+  function possuiAcessoRegistrosPromocao(operador) {
+    const rank = obterRankNumerico(operador);
+    return rank >= 251 && rank <= 255;
   }
 
   function abrirTela(rota) {
     if ((rota === "wl" || rota === "gerar-codigo") && !possuiAcessoWl(operadorAtual)) {
+      rota = "inicio";
+    }
+    if (rota === "fichas-promocao" && !possuiAcessoRegistrosPromocao(operadorAtual)) {
+      rota = "inicio";
+    }
+    if (rota === "conceder-wl" && !possuiRankAltoWl(operadorAtual)) {
       rota = "inicio";
     }
 
@@ -203,34 +239,103 @@ document.addEventListener("DOMContentLoaded", () => {
       renderizarCoins();
     } else if (destino === "historico-patentes") {
       renderizarHistoricoPatentes(historicoCache);
+    } else if (destino === "fichas-promocao") {
+      renderizarFichasPromocao(fichasPromocaoCache);
+    } else if (destino === "conceder-wl") {
+      renderizarWlConcedidos(wlConcedidosCache);
     }
   }
 
   function aplicarPermissaoWl(operador) {
-    const liberado = possuiAcessoWl(operador);
-    if (itemNavWl) itemNavWl.hidden = !liberado;
-    if (!liberado && secaoWl && secaoWl.classList.contains("ativa")) {
+    const liberadoWl = possuiAcessoWl(operador);
+    if (itemNavWl) itemNavWl.hidden = !liberadoWl;
+    if (!liberadoWl && secaoWl && secaoWl.classList.contains("ativa")) {
       abrirTela("inicio");
     }
-    if (itemNavGeradorCodigo) itemNavGeradorCodigo.hidden = !liberado;
-    if (!liberado && secaoGerarCodigo && secaoGerarCodigo.classList.contains("ativa")) {
+    if (itemNavGeradorCodigo) itemNavGeradorCodigo.hidden = !liberadoWl;
+    if (!liberadoWl && secaoGerarCodigo && secaoGerarCodigo.classList.contains("ativa")) {
+      abrirTela("inicio");
+    }
+
+    const liberadoFichas = possuiAcessoRegistrosPromocao(operador);
+    if (itemNavFichasPromocao) itemNavFichasPromocao.hidden = !liberadoFichas;
+    if (!liberadoFichas && secaoFichasPromocao && secaoFichasPromocao.classList.contains("ativa")) {
+      abrirTela("inicio");
+    }
+
+    const liberadoConcederWl = possuiRankAltoWl(operador);
+    if (itemNavConcederWl) itemNavConcederWl.hidden = !liberadoConcederWl;
+    if (!liberadoConcederWl && secaoConcederWl && secaoConcederWl.classList.contains("ativa")) {
       abrirTela("inicio");
     }
   }
 
-  function resolverUrlAvatar(operador) {
-    if (!operador) return "";
-    if (operador.avatar_url) return String(operador.avatar_url);
-    const uid = operador.user_id || operador.id;
-    if (!uid) return "";
+  function resolverUserIdPorNick(nick) {
+    const alvo = String(nick || "").trim().toLowerCase();
+    if (!alvo || !Array.isArray(membrosEstadoCache)) return "";
+    const encontrado = membrosEstadoCache.find((m) => {
+      if (!m) return false;
+      const u = String(m.username || "").trim().toLowerCase();
+      const d = String(m.display_name || m.name || "").trim().toLowerCase();
+      return u === alvo || d === alvo;
+    });
+    return encontrado && encontrado.user_id ? String(encontrado.user_id) : "";
+  }
+
+  function resolverUrlAvatar(item) {
+    if (!item) return "";
+    if (item.avatar_url) return String(item.avatar_url);
+    let uid = item.user_id || item.id || "";
+    if (!uid && item.username) {
+      uid = resolverUserIdPorNick(item.username);
+    }
+    if (!uid || String(uid) === "0") return "";
     return (
-      "https://thumbnails.roblox.com/v1/users/avatar-headshot" +
-      `?userIds=${encodeURIComponent(uid)}&size=150x150&format=Png&isCircular=false`
+      "https://www.roblox.com/headshot-thumbnail/image" +
+      `?userId=${encodeURIComponent(uid)}&width=150&height=150&format=png`
     );
   }
 
-  async function definirAvatarElemento(container, url, altTexto) {
-    if (!container || !url) return;
+  const cacheAvataresRoblox = new Map();
+
+  async function resolverImagemRealAvatar(url, uidFallback = "") {
+    if (!url && !uidFallback) return "";
+    if (url && cacheAvataresRoblox.has(url)) {
+      return cacheAvataresRoblox.get(url);
+    }
+
+    if (url && url.includes("thumbnails.roblox.com/v1/users/avatar-headshot")) {
+      try {
+        const resp = await fetch(url);
+        if (resp.ok) {
+          const dados = await resp.json().catch(() => ({}));
+          const item = Array.isArray(dados.data) ? dados.data[0] : null;
+          if (item && item.state === "Completed" && item.imageUrl) {
+            cacheAvataresRoblox.set(url, item.imageUrl);
+            return item.imageUrl;
+          }
+        }
+      } catch (_) {}
+    }
+
+    const finalUrl =
+      url ||
+      (uidFallback
+        ? `https://www.roblox.com/headshot-thumbnail/image?userId=${encodeURIComponent(
+            uidFallback
+          )}&width=150&height=150&format=png`
+        : "");
+    if (finalUrl) {
+      cacheAvataresRoblox.set(url || finalUrl, finalUrl);
+    }
+    return finalUrl;
+  }
+
+  async function definirAvatarElemento(container, itemOuUrl, altTexto) {
+    if (!container) return;
+    const ehObjeto = typeof itemOuUrl === "object" && itemOuUrl !== null;
+    const url = ehObjeto ? resolverUrlAvatar(itemOuUrl) : String(itemOuUrl || "");
+    const uid = ehObjeto ? itemOuUrl.user_id || itemOuUrl.id || "" : "";
 
     let img = container.querySelector("img");
     if (!img) {
@@ -245,22 +350,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     img.alt = altTexto || "Avatar";
+    img.onerror = () => {
+      img.src = "image.png";
+    };
 
-    if (url.includes("thumbnails.roblox.com/v1/users/avatar-headshot")) {
-      try {
-        const resp = await fetch(url);
-        if (resp.ok) {
-          const dados = await resp.json().catch(() => ({}));
-          const item = Array.isArray(dados.data) ? dados.data[0] : null;
-          if (item && item.state === "Completed" && item.imageUrl) {
-            if (img.src !== item.imageUrl) img.src = item.imageUrl;
-            return;
-          }
-        }
-      } catch (_) {}
+    const finalUrl = await resolverImagemRealAvatar(url, uid);
+    if (finalUrl) {
+      if (img.src !== finalUrl) {
+        img.src = finalUrl;
+      }
+    } else {
+      img.src = "image.png";
     }
-
-    if (img.src !== url) img.src = url;
   }
 
   function aplicarOperadorNaHud(operador) {
@@ -274,11 +375,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (inicioLblUsuario) inicioLblUsuario.textContent = nome;
     if (inicioLblPatente) inicioLblPatente.textContent = patente;
 
-    const urlAvatar = resolverUrlAvatar(operador);
-    if (urlAvatar) {
-      definirAvatarElemento(avatarLateral, urlAvatar, nome);
-      definirAvatarElemento(avatarInicio, urlAvatar, nome);
-    }
+    definirAvatarElemento(avatarLateral, operador, nome);
+    definirAvatarElemento(avatarInicio, operador, nome);
 
     aplicarPermissaoWl(operador);
     renderizarListaCdp(cdpCache);
@@ -302,6 +400,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
     irParaLogin();
     return false;
+  }
+
+  if (btnExcluirDadosUsuario) {
+    btnExcluirDadosUsuario.addEventListener("click", async () => {
+      const confirmar = window.confirm(
+        "Deseja realmente excluir todos os seus dados armazenados (saldo de coins, histórico, CDP e sessão)?"
+      );
+      if (!confirmar) return;
+
+      btnExcluirDadosUsuario.disabled = true;
+      try {
+        const resp = await fetch("/api/usuario/excluir-dados", {
+          method: "POST",
+          credentials: "same-origin",
+        });
+        if (resp.status === 401) {
+          irParaLogin();
+          return;
+        }
+        const dados = await resp.json().catch(() => ({}));
+        if (!resp.ok || !dados.ok) {
+          throw new Error(dados.erro || "Falha ao excluir dados.");
+        }
+        irParaLogin();
+      } catch (err) {
+        setStatus(err.message, true);
+        btnExcluirDadosUsuario.disabled = false;
+      }
+    });
   }
 
   if (btnSair) {
@@ -547,25 +674,107 @@ document.addEventListener("DOMContentLoaded", () => {
     btnComprarSubirPatente.addEventListener("click", () => executarCompraLoja("subir_patente"));
   }
 
+  function renderizarWlConcedidos(lista = wlConcedidosCache) {
+    if (!listaWlConcedidos) return;
+    const itens = Array.isArray(lista) ? lista : [];
+    listaWlConcedidos.innerHTML = "";
+
+    if (!itens.length) {
+      const vazio = document.createElement("li");
+      vazio.className = "log-vazio";
+      vazio.textContent = "Nenhum acesso de WL concedido manualmente até o momento.";
+      listaWlConcedidos.appendChild(vazio);
+      return;
+    }
+
+    itens.forEach((item) => {
+      const li = document.createElement("li");
+      li.className = "item-codigo-emitido";
+      const nick = item.username || "Usuário";
+      const por = item.concedido_por || "Operador";
+      li.textContent = `${nick} • WL CONCEDIDA • Por: ${por}`;
+      listaWlConcedidos.appendChild(li);
+    });
+  }
+
+  if (formConcederWl) {
+    formConcederWl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nickname = inputNomeConcederWl ? inputNomeConcederWl.value.trim() : "";
+      if (!nickname) {
+        if (statusConcederWl) {
+          statusConcederWl.textContent = "Informe o nome da pessoa no Roblox.";
+          statusConcederWl.classList.add("erro");
+        }
+        return;
+      }
+
+      if (btnConcederWl) btnConcederWl.disabled = true;
+      if (statusConcederWl) {
+        statusConcederWl.textContent = "Concedendo WL...";
+        statusConcederWl.classList.remove("erro");
+      }
+
+      try {
+        const resp = await fetch("/api/wl/conceder", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nickname }),
+        });
+        if (resp.status === 401) {
+          irParaLogin();
+          return;
+        }
+        const dados = await resp.json().catch(() => ({}));
+        if (!resp.ok || !dados.ok) {
+          throw new Error(dados.erro || "Falha ao conceder WL.");
+        }
+        renderizarTudo(dados);
+        if (inputNomeConcederWl) inputNomeConcederWl.value = "";
+        if (statusConcederWl) {
+          statusConcederWl.textContent = dados.mensagem || "WL concedida com sucesso.";
+          statusConcederWl.classList.remove("erro");
+        }
+      } catch (err) {
+        if (statusConcederWl) {
+          statusConcederWl.textContent = err.message;
+          statusConcederWl.classList.add("erro");
+        }
+      } finally {
+        if (btnConcederWl) btnConcederWl.disabled = false;
+      }
+    });
+  }
+
   function renderizarHistoricoPatentes(lista = historicoCache) {
     if (!listaHistoricoPatentes) return;
     const itens = Array.isArray(lista) ? lista : [];
     const termo = (inputBuscaHistorico ? inputBuscaHistorico.value : "").trim().toLowerCase();
 
-    const filtrados = itens.filter((item) => {
-      if (!termo) return true;
-      const nome = String(item.username || "").toLowerCase();
-      const cargo = String(item.novo_cargo || "").toLowerCase();
-      return nome.includes(termo) || cargo.includes(termo);
-    });
-
     listaHistoricoPatentes.innerHTML = "";
+
+    if (!termo) {
+      const p = document.createElement("p");
+      p.className = "arquivo-vazio";
+      p.textContent = "Digite o nome de um militar na barra de busca acima para visualizar seu histórico de patentes.";
+      listaHistoricoPatentes.appendChild(p);
+      return;
+    }
+
+    const exatos = itens.filter(
+      (item) => String(item.username || "").trim().toLowerCase() === termo
+    );
+    const filtrados = exatos.length
+      ? exatos
+      : itens.filter((item) =>
+          String(item.username || "").toLowerCase().includes(termo)
+        );
+
     if (!filtrados.length) {
       const p = document.createElement("p");
       p.className = "arquivo-vazio";
-      p.textContent = termo
-        ? "Nenhum registro encontrado para esse filtro."
-        : "Nenhum registro de promoção arquivado até o momento.";
+      p.textContent = "Nenhum registro de patente encontrado para este militar.";
       listaHistoricoPatentes.appendChild(p);
       return;
     }
@@ -599,6 +808,184 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (inputBuscaHistorico) {
     inputBuscaHistorico.addEventListener("input", () => renderizarHistoricoPatentes(historicoCache));
+  }
+
+  function renderizarFichasPromocao(lista = fichasPromocaoCache) {
+    if (!listaFichasPromocao) return;
+    const itens = Array.isArray(lista) ? lista : [];
+    const termo = (inputBuscaFichas ? inputBuscaFichas.value : "").trim().toLowerCase();
+
+    const filtrados = itens.filter((ficha) => {
+      if (!termo) return true;
+      const instrutor = String(ficha.instrutor_username || "").toLowerCase();
+      const treino = String(ficha.modalidade_treino || "").toLowerCase();
+      const obs = String(ficha.observacoes || "").toLowerCase();
+      const promovidosTxt = (Array.isArray(ficha.promovidos) ? ficha.promovidos : [])
+        .map((p) => `${p.username || ""} ${p.novo_cargo || ""}`.toLowerCase())
+        .join(" ");
+      return (
+        instrutor.includes(termo) ||
+        treino.includes(termo) ||
+        obs.includes(termo) ||
+        promovidosTxt.includes(termo)
+      );
+    });
+
+    listaFichasPromocao.innerHTML = "";
+    if (!filtrados.length) {
+      const vazio = document.createElement("p");
+      vazio.className = "arquivo-vazio";
+      vazio.textContent = termo
+        ? "Nenhuma ficha corresponde à pesquisa."
+        : "Nenhuma ficha de promoção registrada até o momento.";
+      listaFichasPromocao.appendChild(vazio);
+      return;
+    }
+
+    filtrados.forEach((ficha) => {
+      const card = document.createElement("article");
+      card.className = "cartao-ficha-promocao";
+
+      const cab = document.createElement("div");
+      cab.className = "ficha-cabecalho";
+
+      const instrutorBox = document.createElement("div");
+      instrutorBox.className = "ficha-instrutor";
+
+      const avInstrutor = document.createElement("div");
+      avInstrutor.className = "ficha-avatar-instrutor";
+      definirAvatarElemento(
+        avInstrutor,
+        {
+          user_id: ficha.instrutor_user_id,
+          username: ficha.instrutor_username,
+          avatar_url: ficha.instrutor_avatar_url,
+        },
+        ficha.instrutor_username || "Instrutor"
+      );
+
+      const infoInstrutor = document.createElement("div");
+      infoInstrutor.className = "ficha-instrutor-dados";
+
+      const tagInstrutor = document.createElement("span");
+      tagInstrutor.className = "micro-titulo";
+      tagInstrutor.textContent = "RESPONSÁVEL PELA PROMOÇÃO";
+
+      const nomeInstrutor = document.createElement("strong");
+      nomeInstrutor.textContent = ficha.instrutor_username || "Militar";
+
+      const patenteInstrutor = document.createElement("span");
+      patenteInstrutor.className = "ficha-patente-sub";
+      patenteInstrutor.textContent = ficha.instrutor_patente || "";
+
+      infoInstrutor.appendChild(tagInstrutor);
+      infoInstrutor.appendChild(nomeInstrutor);
+      infoInstrutor.appendChild(patenteInstrutor);
+
+      instrutorBox.appendChild(avInstrutor);
+      instrutorBox.appendChild(infoInstrutor);
+
+      const dataBox = document.createElement("span");
+      dataBox.className = "historico-data";
+      dataBox.textContent = ficha.registrado_em
+        ? new Date(Number(ficha.registrado_em) * 1000).toLocaleString("pt-BR")
+        : "";
+
+      cab.appendChild(instrutorBox);
+      cab.appendChild(dataBox);
+
+      const meta = document.createElement("div");
+      meta.className = "ficha-meta-instrucao";
+
+      const pTreino = document.createElement("p");
+      pTreino.innerHTML = `<strong>Modalidade do Treino:</strong> `;
+      pTreino.appendChild(document.createTextNode(ficha.modalidade_treino || "Não informado"));
+      meta.appendChild(pTreino);
+
+      if (ficha.observacoes) {
+        const pObs = document.createElement("p");
+        pObs.innerHTML = `<strong>Notas do Instrutor:</strong> `;
+        pObs.appendChild(document.createTextNode(ficha.observacoes));
+        meta.appendChild(pObs);
+      }
+
+      const listaPromovidos = document.createElement("div");
+      listaPromovidos.className = "ficha-promovidos-lista";
+
+      const tituloPromovidos = document.createElement("span");
+      tituloPromovidos.className = "micro-titulo";
+      tituloPromovidos.textContent = "MILITARES PROMOVIDOS";
+      listaPromovidos.appendChild(tituloPromovidos);
+
+      const gradePromovidos = document.createElement("div");
+      gradePromovidos.className = "ficha-promovidos-grade";
+
+      const promovidos = Array.isArray(ficha.promovidos) ? ficha.promovidos : [];
+      promovidos.forEach((p) => {
+        const itemP = document.createElement("div");
+        itemP.className = "ficha-promovido-item";
+
+        const avP = document.createElement("div");
+        avP.className = "ficha-promovido-avatar";
+        definirAvatarElemento(
+          avP,
+          {
+            user_id: p.user_id,
+            username: p.username,
+            avatar_url: p.avatar_url,
+          },
+          p.username || "Promovido"
+        );
+
+        const txtP = document.createElement("div");
+        txtP.className = "ficha-promovido-info";
+
+        const nP = document.createElement("strong");
+        nP.textContent = p.username || "Militar";
+
+        const cP = document.createElement("span");
+        const ant = p.cargo_anterior ? `${p.cargo_anterior} → ` : "";
+        cP.textContent = `${ant}${p.novo_cargo || "Promovido"}`;
+
+        txtP.appendChild(nP);
+        txtP.appendChild(cP);
+
+        itemP.appendChild(avP);
+        itemP.appendChild(txtP);
+        gradePromovidos.appendChild(itemP);
+      });
+
+      listaPromovidos.appendChild(gradePromovidos);
+
+      card.appendChild(cab);
+      card.appendChild(meta);
+      card.appendChild(listaPromovidos);
+
+      if (ficha.comprovante_data_url) {
+        const boxPrint = document.createElement("div");
+        boxPrint.className = "ficha-comprovante-box";
+
+        const lblPrint = document.createElement("span");
+        lblPrint.className = "micro-titulo";
+        lblPrint.textContent = `COMPROVANTE VISUAL (${ficha.comprovante_nome || "PRINT"})`;
+
+        const imgPrint = document.createElement("img");
+        imgPrint.className = "ficha-comprovante-img";
+        imgPrint.src = ficha.comprovante_data_url;
+        imgPrint.alt = "Comprovante da promoção";
+        imgPrint.loading = "lazy";
+
+        boxPrint.appendChild(lblPrint);
+        boxPrint.appendChild(imgPrint);
+        card.appendChild(boxPrint);
+      }
+
+      listaFichasPromocao.appendChild(card);
+    });
+  }
+
+  if (inputBuscaFichas) {
+    inputBuscaFichas.addEventListener("input", () => renderizarFichasPromocao(fichasPromocaoCache));
   }
 
   function atualizarCamposGeradorPorTipo() {
@@ -1044,16 +1431,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderizarListaCdp(lista = cdpCache) {
     const listaValida = Array.isArray(lista) ? lista : [];
-    const ativosCount = listaValida.filter((item) => calcularRestanteCdp(item) > 0).length;
+    const ativos = listaValida.filter((item) => calcularRestanteCdp(item) > 0);
+    if (ativos.length !== cdpCache.length && lista === cdpCache) {
+      cdpCache = ativos;
+    }
 
     if (metricaCdp) {
-      metricaCdp.textContent = String(ativosCount);
+      metricaCdp.textContent = String(ativos.length);
     }
 
     if (inicioTempoRestante && operadorAtual) {
       const meuNome = String(operadorAtual.username || "").toLowerCase();
       const meuId = String(operadorAtual.user_id || "");
-      const meuCdp = listaValida.find((item) => {
+      const meuCdp = ativos.find((item) => {
         const mesmoId = meuId && String(item.user_id || "") === meuId;
         const mesmoNick = meuNome && String(item.username || "").toLowerCase() === meuNome;
         return mesmoId || mesmoNick;
@@ -1066,7 +1456,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!listaCdp) return;
     const termo = (inputBuscaCdp ? inputBuscaCdp.value : "").trim().toLowerCase();
 
-    const filtrados = listaValida.filter((item) => {
+    const filtrados = ativos.filter((item) => {
       if (!termo) return true;
       const nome = String(item.username || "").toLowerCase();
       const patente = String(item.patente || "").toLowerCase();
@@ -1086,9 +1476,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     filtrados.forEach((item) => {
       const restante = calcularRestanteCdp(item);
+      if (restante <= 0) return;
+
       const art = document.createElement("article");
       art.className = "cartao-cdp";
-      if (restante <= 0) art.classList.add("cdp-concluido");
 
       const cab = document.createElement("div");
       cab.className = "cdp-cabecalho";
@@ -1096,6 +1487,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const av = document.createElement("div");
       av.className = "cdp-avatar";
       av.setAttribute("aria-hidden", "true");
+      definirAvatarElemento(av, item, item.username || "Militar");
 
       const idBox = document.createElement("div");
       idBox.className = "cdp-identidade";
@@ -1125,15 +1517,15 @@ document.addEventListener("DOMContentLoaded", () => {
       detalhes.className = "cdp-detalhes";
       const horas = Number(item.horas_exigidas || 0);
       detalhes.textContent = horas
-        ? `EXIGIDO: ${horas}h • STATUS: ${restante > 0 ? "BLOQUEADO" : "APTO"}`
-        : `STATUS: ${restante > 0 ? "BLOQUEADO" : "APTO"}`;
+        ? `EXIGIDO: ${horas}h • STATUS: BLOQUEADO`
+        : "STATUS: BLOQUEADO";
 
       const rod = document.createElement("div");
       rod.className = "cdp-rodape";
 
       const titulo = document.createElement("span");
       titulo.className = "micro-titulo";
-      titulo.textContent = restante > 0 ? "TEMPO RESTANTE" : "CAPACITAÇÃO CONCLUÍDA";
+      titulo.textContent = "TEMPO RESTANTE";
 
       const timer = document.createElement("span");
       timer.className = "cdp-temporizador";
@@ -1153,10 +1545,46 @@ document.addEventListener("DOMContentLoaded", () => {
     inputBuscaCdp.addEventListener("input", () => renderizarListaCdp(cdpCache));
   }
 
-  setInterval(() => {
-    if (cdpCache.length > 0) {
+  function atualizarTimersCdpNaTela() {
+    if (!cdpCache.length) return;
+    const ativos = cdpCache.filter((item) => calcularRestanteCdp(item) > 0);
+    if (ativos.length !== cdpCache.length) {
+      cdpCache = ativos;
       renderizarListaCdp(cdpCache);
+      return;
     }
+
+    if (metricaCdp) {
+      metricaCdp.textContent = String(ativos.length);
+    }
+
+    if (inicioTempoRestante && operadorAtual) {
+      const meuNome = String(operadorAtual.username || "").toLowerCase();
+      const meuId = String(operadorAtual.user_id || "");
+      const meuCdp = ativos.find((item) => {
+        const mesmoId = meuId && String(item.user_id || "") === meuId;
+        const mesmoNick = meuNome && String(item.username || "").toLowerCase() === meuNome;
+        return mesmoId || mesmoNick;
+      });
+      inicioTempoRestante.textContent = meuCdp
+        ? formatarSegundosCdp(calcularRestanteCdp(meuCdp))
+        : "00h 00m 00s";
+    }
+
+    if (!listaCdp) return;
+    const cartoes = Array.from(listaCdp.querySelectorAll(".cartao-cdp"));
+    cartoes.forEach((art, idx) => {
+      const reg = ativos[idx];
+      if (!reg) return;
+      const timerEl = art.querySelector(".cdp-temporizador");
+      if (timerEl) {
+        timerEl.textContent = formatarSegundosCdp(calcularRestanteCdp(reg));
+      }
+    });
+  }
+
+  setInterval(() => {
+    atualizarTimersCdpNaTela();
     renderizarCoins();
   }, 1000);
 
@@ -1222,13 +1650,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderizarEstado(estado = {}) {
+    membrosEstadoCache = Array.isArray(estado.membros) ? estado.membros : [];
     const logs = Array.isArray(estado.registro_auditoria) ? estado.registro_auditoria : [];
 
     if (metricaPromocoes) metricaPromocoes.textContent = String(logs.length);
     if (metricaCodigos) metricaCodigos.textContent = String(codigosDisponiveisCache);
 
     if (Array.isArray(estado.cdp)) {
-      cdpCache = estado.cdp;
+      cdpCache = estado.cdp.filter((item) => calcularRestanteCdp(item) > 0);
     }
     renderizarListaCdp(cdpCache);
 
@@ -1248,6 +1677,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderizarTudo(payload = {}) {
     if (payload.group_id) groupIdAtual = payload.group_id;
+    if (payload.estado && Array.isArray(payload.estado.membros)) {
+      membrosEstadoCache = payload.estado.membros;
+    }
     if (payload.operador) aplicarOperadorNaHud(payload.operador);
     if (typeof payload.codigos_disponiveis === "number") {
       codigosDisponiveisCache = payload.codigos_disponiveis;
@@ -1256,6 +1688,10 @@ document.addEventListener("DOMContentLoaded", () => {
       codigosCache = payload.codigos;
       renderizarCodigosEmitidos(codigosCache);
     }
+    if (Array.isArray(payload.wl_concedidos)) {
+      wlConcedidosCache = payload.wl_concedidos;
+      renderizarWlConcedidos(wlConcedidosCache);
+    }
     if (payload.coins && typeof payload.coins === "object") {
       coinsCache = { ...coinsCache, ...payload.coins };
       renderizarCoins();
@@ -1263,6 +1699,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (Array.isArray(payload.historico_patentes)) {
       historicoCache = payload.historico_patentes;
       renderizarHistoricoPatentes(historicoCache);
+    }
+    if (Array.isArray(payload.fichas_promocao)) {
+      fichasPromocaoCache = payload.fichas_promocao;
+      renderizarFichasPromocao(fichasPromocaoCache);
     }
     if (payload.estado) renderizarEstado(payload.estado);
     if (Array.isArray(payload.fila_promocao)) renderizarFila(payload.fila_promocao);
@@ -1338,9 +1778,50 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function lerArquivoComoDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(new Error("Não foi possível ler o arquivo de comprovante."));
+      reader.readAsDataURL(file);
+    });
+  }
+
   if (formEntregarPatente) {
     formEntregarPatente.addEventListener("submit", async (e) => {
       e.preventDefault();
+
+      if (!filaLocal.length) {
+        setStatus("Inclua pelo menos um militar aprovado na lista.", true);
+        return;
+      }
+
+      const modalidadeTreino = (inputTipoTreinamento ? inputTipoTreinamento.value : "").trim();
+      if (!modalidadeTreino) {
+        setStatus("Informe a Modalidade do Treino antes de confirmar a promoção.", true);
+        if (inputTipoTreinamento) inputTipoTreinamento.focus();
+        return;
+      }
+
+      const arquivoPrint =
+        inputAnexoImagem && inputAnexoImagem.files ? inputAnexoImagem.files[0] : null;
+      if (!arquivoPrint) {
+        setStatus("Envie o arquivo de comprovante visual (Print) para promover.", true);
+        if (inputAnexoImagem) inputAnexoImagem.focus();
+        return;
+      }
+
+      const tiposPermitidos = ["image/png", "image/jpeg", "image/webp"];
+      if (!tiposPermitidos.includes(arquivoPrint.type)) {
+        setStatus("Formato inválido. Envie apenas PNG, JPG ou WEBP.", true);
+        return;
+      }
+
+      if (arquivoPrint.size > 6 * 1024 * 1024) {
+        setStatus("A imagem do comprovante deve ter no máximo 6 MB.", true);
+        return;
+      }
+
       for (const m of filaLocal) {
         const nomeFila = typeof m === "string" ? m : m.username;
         const bloqueio = buscarCdpBloqueioPorNick(nomeFila);
@@ -1359,9 +1840,19 @@ document.addEventListener("DOMContentLoaded", () => {
       setStatus("Processando promoção...");
 
       try {
+        const comprovanteDataUrl = await lerArquivoComoDataUrl(arquivoPrint);
+        const observacoes = (inputObservacoes ? inputObservacoes.value : "").trim();
+
         const resp = await fetch("/api/promocao/confirmar", {
           method: "POST",
           credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            modalidade_treino: modalidadeTreino,
+            observacoes,
+            comprovante_nome: arquivoPrint.name,
+            comprovante_data_url: comprovanteDataUrl,
+          }),
         });
         if (resp.status === 401) {
           irParaLogin();
@@ -1371,12 +1862,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (dados.ok) {
           renderizarTudo(dados);
           formEntregarPatente.reset();
-          setStatus("Promoção concluída.");
+          setStatus("Promoção concluída e ficha registrada.");
         } else {
           setStatus(dados.erro || "Falha ao promover.", true);
         }
       } catch (err) {
-        setStatus(`Erro de conexão: ${err.message}`, true);
+        setStatus(`Erro: ${err.message}`, true);
       } finally {
         if (btnPromover) btnPromover.disabled = false;
       }
