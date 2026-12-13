@@ -63,6 +63,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  const paramsUrl = new URLSearchParams(window.location.search);
+  const oauthErro = paramsUrl.get("oauth_erro");
+  if (oauthErro) {
+    definirStatus(oauthErro, true);
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
+
   if (!checouSessaoInicial) {
     checouSessaoInicial = true;
     fetch("/api/auth/sessao", { credentials: "same-origin", cache: "no-store" })
